@@ -1,0 +1,183 @@
+/* ==========================================================================
+   Template "minimal" — colonna singola, ATS-friendly, A4.
+   Un solo colore di accento (--navy, modificabile da "theme" nel JSON).
+   ========================================================================== */
+
+:root {
+    --navy: #24364f;
+    --text: #1a1a1a;
+    --muted: #4d5560;
+    --line: #c9ced6;
+    --font: Calibri, "Carlito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #d9dde3; }
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 10.5pt;
+    line-height: 1.4;
+    color: var(--text);
+}
+
+/* ---------- Pagina ---------- */
+.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 8mm auto;
+    padding: 14mm 17mm;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, .25);
+}
+
+/* ---------- Intestazione ---------- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    padding-bottom: 4mm;
+    border-bottom: .5mm solid var(--navy);
+    margin-bottom: 5mm;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 23pt;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.title {
+    margin: 1mm 0 0;
+    font-size: 11.5pt;
+    color: var(--muted);
+}
+
+.contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 6mm;
+    list-style: none;
+    margin: 3mm 0 0;
+    padding: 0;
+    font-size: 9.5pt;
+}
+
+.contacts a { color: inherit; text-decoration: none; }
+
+.photo {
+    width: 27mm;
+    height: 27mm;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* ---------- Sezioni ---------- */
+.section { margin-bottom: 5.5mm; }
+
+h2 {
+    margin: 0 0 2.5mm;
+    padding-bottom: 1mm;
+    font-size: 10.5pt;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--navy);
+    border-bottom: .3mm solid var(--line);
+    break-after: avoid;
+}
+
+h3 {
+    margin: 0;
+    font-size: 10.5pt;
+    font-weight: 700;
+    break-after: avoid;
+}
+
+p { margin: 0 0 1.5mm; }
+
+ul { margin: 0 0 1.5mm; padding-left: 5mm; }
+li { margin-bottom: .8mm; }
+li::marker { color: var(--navy); }
+
+/* ---------- Voci (esperienze, progetti, formazione) ---------- */
+.entry { margin-bottom: 3.5mm; }
+
+.entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4mm;
+    break-after: avoid;
+}
+
+.entry-head + .org { break-after: avoid; }
+.entry li { break-inside: avoid; orphans: 2; widows: 2; }
+
+.dates {
+    font-size: 9.5pt;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.org { color: var(--muted); }
+
+a { color: var(--navy); }
+
+/* Competenze e lingue: elenchi senza puntini */
+.skills { list-style: none; padding: 0; }
+.inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6mm;
+    list-style: none;
+    padding: 0;
+}
+
+/* ---------- Autorizzazione privacy (testo reale, a fine documento) ---------- */
+.privacy {
+    margin-top: 6mm;
+    padding-top: 2.5mm;
+    border-top: .3mm solid var(--line);
+    break-inside: avoid;
+}
+
+.privacy p {
+    margin: 0;
+    font-size: 7.5pt;
+    line-height: 1.3;
+    color: var(--muted);
+}
+
+/* ---------- Schermi stretti ---------- */
+@media screen and (max-width: 230mm) {
+    html { background: #fff; }
+    .page { width: 100%; min-height: 0; margin: 0; box-shadow: none; padding: 8mm 6mm; }
+}
+
+@media screen and (max-width: 600px) {
+    .header { flex-direction: column; }
+    .entry-head { flex-direction: column; gap: 0; }
+}
+
+/* ---------- Stampa A4 ----------
+   I margini li gestisce @page, così valgono anche dalla seconda pagina. */
+@page { size: A4; margin: 14mm 17mm; }
+
+@media print {
+    html { background: #fff; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+}
+
+/* ---------- Modalità ATS: solo testo, nero, nessuna foto ---------- */
+body.ats { color: #000; }
+body.ats h1, body.ats h2, body.ats a, body.ats li::marker { color: #000; }
+body.ats .header { border-bottom-color: #000; }
+body.ats h2 { border-bottom-color: #000; }
+body.ats .photo { display: none; }

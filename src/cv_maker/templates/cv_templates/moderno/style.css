@@ -1,0 +1,296 @@
+/* ==========================================================================
+   Template "moderno" — sidebar scura a sinistra, timeline a destra.
+   Colori: --dark (sidebar) e --accent, modificabili da "theme" nel JSON.
+   Pensato per 1 pagina A4; la seconda pagina è gestita al meglio possibile.
+   ========================================================================== */
+
+:root {
+    --dark: #2a2d34;
+    --accent: #d2603f;
+    --accent-soft: #f3d9cf;
+    --font: Calibri, "Carlito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --sidebar-w: 62mm;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #d9dde3; }
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 10.5pt;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* ---------- Pagina: due colonne a tutta altezza ----------
+   Nel DOM <main> precede <aside>; la sidebar sta a sinistra con grid-column. */
+.page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 8mm auto;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, .25);
+}
+
+.sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    background: var(--dark);
+    padding: 12mm 7mm 12mm 8mm;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    /* colori locali: tutto ciò che sta nella sidebar è chiaro su scuro */
+    --fg: #ffffff;
+    --muted: #c4c8d0;
+    --rule: rgba(255, 255, 255, .22);
+    --chip-bg: rgba(255, 255, 255, .12);
+    --heading: #ffffff;
+    color: var(--fg);
+}
+
+.main {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 12mm 14mm 12mm 12mm;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    --fg: #23262d;
+    --muted: #5d6470;
+    --rule: #d9dce1;
+    --chip-bg: var(--accent-soft);
+    --heading: var(--dark);
+    color: var(--fg);
+}
+
+/* ---------- Intestazione (nome) ---------- */
+.masthead {
+    margin-bottom: 8mm;
+    padding-bottom: 5mm;
+    border-bottom: .8mm solid var(--accent);
+}
+
+h1 {
+    margin: 0;
+    font-size: 28pt;
+    line-height: 1.05;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--dark);
+}
+
+h1 .first { font-weight: 300; }
+h1 .last { font-weight: 800; }
+
+.title {
+    margin: 2.5mm 0 0;
+    font-size: 11pt;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.header-contacts { display: none; }
+
+/* ---------- Sezioni ---------- */
+.section { margin-bottom: 6.5mm; }
+.section:last-child { margin-bottom: 0; }
+
+h2 {
+    margin: 0 0 3mm;
+    font-size: 10.5pt;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--heading);
+    break-after: avoid;
+}
+
+.main h2 {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+}
+
+/* filo che prolunga il titolo (elemento grafico, nessun testo) */
+.main h2::after {
+    content: "";
+    flex: 1;
+    height: .3mm;
+    background: var(--rule);
+}
+
+.sidebar h2 {
+    padding-bottom: 1.5mm;
+    border-bottom: .4mm solid var(--accent);
+}
+
+h3 {
+    margin: 0;
+    font-size: 10.5pt;
+    font-weight: 700;
+    break-after: avoid;
+}
+
+p { margin: 0 0 1.5mm; }
+a { color: inherit; }
+.main a { color: var(--accent); }
+
+ul { margin: 0 0 1.5mm; padding-left: 5mm; }
+li { margin-bottom: .9mm; }
+.main li::marker { color: var(--accent); }
+
+.org { color: var(--muted); }
+.meta { color: var(--muted); font-size: 9.5pt; }
+
+/* ---------- Timeline (esperienze, progetti) ---------- */
+.timeline { position: relative; padding-left: 6mm; border-left: .5mm solid var(--accent-soft); }
+
+.entry { position: relative; margin-bottom: 4.5mm; }
+.entry:last-child { margin-bottom: 0; }
+
+.entry::before {                 /* punto sulla linea */
+    content: "";
+    position: absolute;
+    left: -8.2mm;
+    top: 1.6mm;
+    width: 3.4mm;
+    height: 3.4mm;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1mm #fff;
+}
+
+.entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4mm;
+    break-after: avoid;
+}
+
+.entry-head + .org { break-after: avoid; }
+.entry li { break-inside: avoid; orphans: 2; widows: 2; }
+
+.dates { font-size: 9.5pt; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+/* ---------- Sidebar: contatti, chip, lingue, voci ---------- */
+.photo {
+    display: block;
+    width: 40mm;
+    height: 40mm;
+    margin: 0 auto 8mm;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1mm solid var(--accent);
+}
+
+.contact-list { list-style: none; padding: 0; margin: 0; }
+.contact-list li { margin-bottom: 2.6mm; }
+.contact-list .label {
+    display: block;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.2;
+}
+.contact-list .value { overflow-wrap: anywhere; font-size: 9.5pt; }
+.contact-list a { text-decoration: none; }
+
+.skill-group { margin-bottom: 3mm; }
+.group { font-size: 9pt; font-weight: 700; color: var(--muted); margin-bottom: 1.2mm; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 1.4mm; list-style: none; padding: 0; margin: 0 0 1.5mm; }
+.chips li {
+    margin: 0;
+    padding: .6mm 2.6mm;
+    border-radius: 3mm;
+    background: var(--chip-bg);
+    font-size: 9.5pt;
+}
+.main .chips li { color: var(--dark); }
+
+.langs { list-style: none; padding: 0; margin: 0; }
+.langs li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3mm;
+    margin-bottom: 1.8mm;
+}
+.dots { display: inline-flex; gap: 1mm; flex: none; }
+.dots i { width: 2.4mm; height: 2.4mm; border-radius: 50%; background: var(--rule); }
+.dots i.on { background: var(--accent); }
+
+.item { margin-bottom: 3mm; break-inside: avoid; }
+
+/* ---------- Autorizzazione privacy: fascia scura a tutta larghezza ---------- */
+.privacy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 3mm 12mm;
+    background: var(--dark);
+    break-inside: avoid;
+}
+
+.privacy p {
+    margin: 0;
+    font-size: 7pt;
+    line-height: 1.3;
+    color: #c4c8d0;
+}
+
+/* ---------- Schermi stretti ---------- */
+@media screen and (max-width: 230mm) {
+    html { background: #fff; }
+    .page { width: 100%; min-height: 0; margin: 0; box-shadow: none; }
+}
+
+@media screen and (max-width: 700px) {
+    .page { grid-template-columns: 1fr; }
+    .main, .sidebar { grid-column: 1; padding: 8mm 6mm; }
+    .main { grid-row: 1; }
+    .sidebar { grid-row: 2; }
+    .privacy { grid-row: 3; }
+    .entry-head { flex-direction: column; gap: 0; }
+}
+
+/* ---------- Stampa A4 (a pieno foglio: margini della stampa = nessuno) ---------- */
+@page { size: A4; margin: 0; }
+
+@media print {
+    html { background: #fff; }
+    .page { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; }
+}
+
+/* ==========================================================================
+   Modalità ATS: colonna singola, nero su bianco, nessuna decorazione.
+   ========================================================================== */
+body.ats { color: #000; }
+body.ats .page { display: block; width: 210mm; box-shadow: none; }
+body.ats .main, body.ats .sidebar {
+    background: none; color: #000; padding: 12mm 16mm 0;
+    --fg: #000; --muted: #333; --rule: #000; --heading: #000; --chip-bg: transparent;
+}
+body.ats .sidebar { padding-top: 0; padding-bottom: 4mm; }
+body.ats .privacy { background: none; padding: 0 16mm 10mm; }
+body.ats .privacy p { color: #000; }
+body.ats .masthead { border-bottom-color: #000; margin-bottom: 5mm; }
+body.ats h1, body.ats .title, body.ats .dates, body.ats .main a { color: #000; }
+body.ats .main h2::after, body.ats .entry::before, body.ats .dots, body.ats .photo { display: none; }
+body.ats .main h2, body.ats .sidebar h2 { display: block; border-bottom: .3mm solid #000; padding-bottom: 1mm; }
+body.ats .timeline { border-left: 0; padding-left: 0; }
+body.ats .chips { display: block; }
+body.ats .chips li { display: inline; padding: 0 3mm 0 0; background: none; font-size: inherit; }
+body.ats .header-contacts {
+    display: flex; flex-wrap: wrap; gap: 1mm 6mm; list-style: none;
+    margin: 3mm 0 0; padding: 0; font-size: 9.5pt;
+}
+body.ats .header-contacts a { text-decoration: none; }

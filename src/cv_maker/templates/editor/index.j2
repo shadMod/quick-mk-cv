@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+
+	<title>
+		Editor CV
+	</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<link rel="stylesheet" href="/static/css/app.css">
+
+</head>
+<body>
+
+<header class="topbar">
+	<h1>Editor CV</h1>
+	<span id="status" class="status" role="status"></span>
+	<div class="actions">
+		<button id="btn-load" type="button" title="Carica un file JSON">
+			Carica JSON
+		</button>
+		<button id="btn-save" type="button" title="Salva i tuoi dati in un file JSON">
+			Scarica JSON
+		</button>
+		<button id="btn-html" type="button">
+			Scarica CV (in HTML)
+		</button>
+		<button id="btn-pdf" type="button" class="primary" title="Genera il PDF">
+			Crea PDF
+		</button>
+		<button title="Stampa dal browser (impaginazione approssimativa: per il PDF usa «Crea PDF»)" id="btn-print"
+				type="button">
+			Stampa
+		</button>
+		<input id="file-json" type="file" accept="application/json,.json" hidden>
+	</div>
+</header>
+
+<main class="layout">
+	<section class="panel" id="form" aria-label="Dati del CV"></section>
+	<section class="preview" aria-label="Anteprima">
+		<div id="stage" class="stage">
+			<iframe id="frame" title="Anteprima del CV"></iframe>
+		</div>
+	</section>
+</main>
+
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

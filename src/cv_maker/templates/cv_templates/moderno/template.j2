@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="{{ settings.lang | default('it') }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CV — {{ person.first_name }} {{ person.last_name }}</title>
+	<style>
+		{{ css | safe }}
+		{% if theme %}
+            :root {
+			{%- for key, value in theme.items() %}
+                -- {{ key | replace('_', '-') }}: {{ value }};
+			{%- endfor %}
+            }
+		{% endif %}
+	</style>
+</head>
+<body class="{{ 'ats' if settings.ats_mode else '' }}">
+
+{% macro sec_summary() %}
+	{% if summary %}
+		<section class="section">
+			<h2>{{ labels.summary }}</h2>
+			<p>{{ summary }}</p>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_experience() %}
+	{% if experience %}
+		<section class="section">
+			<h2>{{ labels.experience }}</h2>
+			<div class="timeline">
+				{% for job in experience %}
+					<article class="entry">
+						<div class="entry-head">
+							<h3>{{ job.role }}</h3>
+							<time class="dates">{{ job.start }} – {{ job.end or labels.present }}</time>
+						</div>
+						<p class="org">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}</p>
+						{% if job.description %}<p>{{ job.description }}</p>{% endif %}
+						{% if job.bullets %}
+							<ul>{% for b in job.bullets %}
+								<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+					</article>
+				{% endfor %}
+			</div>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_projects() %}
+	{% if projects %}
+		<section class="section">
+			<h2>{{ labels.projects }}</h2>
+			<div class="timeline">
+				{% for p in projects %}
+					<article class="entry">
+						<div class="entry-head">
+							<h3>{{ p.name }}</h3>
+							{% if p.year %}
+								<time class="dates">{{ p.year }}</time>{% endif %}
+						</div>
+						{% if p.description %}<p>{{ p.description }}</p>{% endif %}
+						{% if p.bullets %}
+							<ul>{% for b in p.bullets %}
+								<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+						{% if p.technologies %}
+							<p class="org">{{ labels.technologies }}: {{ p.technologies | join(', ') }}</p>{% endif %}
+						{% if p.url %}<p class="org"><a href="{{ p.url }}">{{ p.url }}</a></p>{% endif %}
+					</article>
+				{% endfor %}
+			</div>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_achievements() %}
+	{% if achievements %}
+		<section class="section">
+			<h2>{{ labels.achievements }}</h2>
+			<ul>{% for a in achievements %}
+				<li>{{ a }}</li>{% endfor %}</ul>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_contacts() %}
+	{% if contacts %}
+		<section class="section">
+			<h2>{{ labels.contacts }}</h2>
+			<ul class="contact-list">
+				{% for c in contacts %}
+					<li>
+						<span class="label">{{ c.label }}</span>
+						<span class="value">{% if c.href %}
+							<a href="{{ c.href }}">{{ c.text or c.value }}</a>{% else %}
+							{{ c.text or c.value }}{% endif %}</span>
+					</li>
+				{% endfor %}
+			</ul>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_hard_skills() %}
+	{% if hard_skills %}
+		<section class="section">
+			<h2>{{ labels.hard_skills }}</h2>
+			{% for g in hard_skills %}
+				<div class="skill-group">
+					{% if g.category %}<h3 class="group">{{ g.category }}</h3>{% endif %}
+					<ul class="chips">
+						{% for s in g.plain %}
+							<li>{{ s }}</li>{% endfor %}
+						{% for b in g.bars %}
+							<li>{{ b.name }}{% if b.level %} · {{ b.level }}{% endif %}</li>{% endfor %}
+					</ul>
+				</div>
+			{% endfor %}
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_soft_skills() %}
+	{% if soft_skills %}
+		<section class="section">
+			<h2>{{ labels.soft_skills }}</h2>
+			<ul class="chips">{% for s in soft_skills %}
+				<li>{{ s }}</li>{% endfor %}</ul>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_languages() %}
+	{% if languages %}
+		<section class="section">
+			<h2>{{ labels.languages }}</h2>
+			<ul class="langs">
+				{% for l in languages %}
+					<li>
+						<span>{{ l.name }}{% if l.level %} – {{ l.level }}{% endif %}</span>
+						{% if l.pct is not none %}
+							<span class="dots" aria-hidden="true">{% for n in range(5) %}
+								<i class="{{ 'on' if (n + 1) * 20 <= l.pct + 3 }}"></i>{% endfor %}</span>
+						{% endif %}
+					</li>
+				{% endfor %}
+			</ul>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_education() %}
+	{% if education %}
+		<section class="section">
+			<h2>{{ labels.education }}</h2>
+			{% for e in education %}
+				<article class="item">
+					<h3>{{ e.degree }}</h3>
+					<p class="org">{{ e.institution }}</p>
+					{% if e.period or e.notes %}<p class="meta">
+						{{ e.period }}{% if e.period and e.notes %} · {% endif %}{{ e.notes }}</p>{% endif %}
+				</article>
+			{% endfor %}
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro sec_certifications() %}
+	{% if certifications %}
+		<section class="section">
+			<h2>{{ labels.certifications }}</h2>
+			{% for c in certifications %}
+				<article class="item">
+					<h3>{{ c.name }}</h3>
+					{% if c.issuer or c.year %}<p class="meta">
+						{{ c.issuer }}{% if c.issuer and c.year %} · {% endif %}{{ c.year }}</p>{% endif %}
+				</article>
+			{% endfor %}
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% set renderers = {
+  'summary': sec_summary, 'experience': sec_experience, 'projects': sec_projects,
+  'achievements': sec_achievements, 'contacts': sec_contacts,
+  'hard_skills': sec_hard_skills, 'soft_skills': sec_soft_skills,
+  'languages': sec_languages, 'education': sec_education,
+  'certifications': sec_certifications
+} %}
+
+<div class="page">
+
+	<main class="main">
+		<header class="masthead">
+			<h1><span class="first">{{ person.first_name }}</span> <span class="last">{{ person.last_name }}</span>
+			</h1>
+			{% if person.title %}<p class="title">{{ person.title }}</p>{% endif %}
+			{% if settings.ats_mode and contacts %}
+				<ul class="header-contacts">
+					{% for c in contacts %}
+						<li>{{ c.label }}: {% if c.href %}
+							<a href="{{ c.href }}">{{ c.text or c.value }}</a>{% else %}
+							{{ c.text or c.value }}{% endif %}</li>
+					{% endfor %}
+				</ul>
+			{% endif %}
+		</header>
+
+		{% for key in layout.main if key in renderers and not (settings.ats_mode and key == 'contacts') %}
+			{{ renderers[key]() }}
+		{% endfor %}
+	</main>
+
+	<aside class="sidebar">
+		{% if photo_uri and not settings.ats_mode %}
+			<img class="photo" src="{{ photo_uri }}" alt="Foto di {{ person.first_name }} {{ person.last_name }}">
+		{% endif %}
+		{% for key in layout.sidebar if key in renderers and not (settings.ats_mode and key == 'contacts') %}
+			{{ renderers[key]() }}
+		{% endfor %}
+	</aside>
+
+	{% if privacy_text %}
+		<footer class="privacy"><p>{{ privacy_text }}</p></footer>
+	{% endif %}
+
+</div>
+</body>
+</html>
