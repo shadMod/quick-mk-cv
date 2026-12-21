@@ -1,0 +1,184 @@
+{
+  "_nota": "DATI FITTIZI DI ESEMPIO. Copia questo file in cv_data.json e sostituisci i contenuti. Le sezioni vuote ([]) non vengono mostrate.",
+  "settings": {
+    "lang": "it",
+    "template": "classico",
+    "ats_mode": false,
+    "photo": "assets/photo.jpg"
+  },
+  "theme": {
+    "navy": "#1f3453",
+    "mint": "#cdeddc",
+    "grey": "#f2f2f2"
+  },
+  "privacy": {
+    "enabled": true,
+    "text": ""
+  },
+  "layout": {
+    "main": ["summary", "experience", "projects", "achievements"],
+    "sidebar": ["contacts", "hard_skills", "soft_skills", "languages", "education", "certifications"]
+  },
+  "labels": {
+    "contacts": "Contatti",
+    "summary": "Profilo professionale",
+    "experience": "Esperienze lavorative",
+    "projects": "Progetti rilevanti",
+    "achievements": "Risultati e traguardi",
+    "hard_skills": "Competenze tecniche",
+    "soft_skills": "Competenze trasversali",
+    "languages": "Lingue",
+    "education": "Istruzione e formazione",
+    "certifications": "Certificazioni",
+    "technologies": "Tecnologie",
+    "present": "Presente"
+  },
+  "person": {
+    "first_name": "Filippa",
+    "last_name": "Bruno",
+    "title": "Titolo professionale"
+  },
+  "contacts": [
+    {
+      "type": "phone",
+      "label": "Telefono",
+      "value": "+39 000 000 0000"
+    },
+    {
+      "type": "email",
+      "label": "E-mail",
+      "value": "nome.cognome@example.com"
+    },
+    {
+      "type": "location",
+      "label": "Città",
+      "value": "Città (Provincia), Italia"
+    },
+    {
+      "type": "linkedin",
+      "label": "LinkedIn",
+      "value": "linkedin.com/in/esempio",
+      "url": "https://linkedin.com/in/esempio"
+    },
+    {
+      "type": "github",
+      "label": "GitHub",
+      "value": "github.com/esempio",
+      "url": "https://github.com/esempio"
+    },
+    {
+      "type": "web",
+      "label": "Sito web",
+      "value": "www.esempio.it",
+      "url": "https://www.esempio.it"
+    }
+  ],
+  "summary": "Testo fittizio: professionista con [N] anni di esperienza in [area]. Sintetizza in 3-4 righe ruolo, settore, competenze distintive e un risultato concreto. Usa le parole chiave presenti negli annunci a cui ti candidi.",
+  "experience": [
+    {
+      "role": "Ruolo ricoperto",
+      "company": "Azienda Esempio S.r.l.",
+      "location": "Città",
+      "start": "03/2022",
+      "end": null,
+      "description": "Breve contesto del ruolo (facoltativo).",
+      "bullets": [
+        "Responsabilità o attività principale, con verbo d'azione.",
+        "Risultato misurabile (es. riduzione tempi del X%).",
+        "Strumenti o metodologie utilizzate."
+      ]
+    },
+    {
+      "role": "Ruolo precedente",
+      "company": "Altra Azienda S.p.A.",
+      "location": "Città",
+      "start": "09/2019",
+      "end": "02/2022",
+      "bullets": [
+        "Attività svolta e impatto ottenuto.",
+        "Collaborazione con team o reparti."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Nome progetto di esempio",
+      "year": "2023",
+      "description": "Cosa fa il progetto e qual era il tuo contributo.",
+      "technologies": [
+        "Python",
+        "HTML",
+        "CSS"
+      ],
+      "url": ""
+    }
+  ],
+  "achievements": [
+    "Traguardo o riconoscimento fittizio da sostituire."
+  ],
+  "hard_skills": [
+    {
+      "category": "Linguaggi",
+      "items": [
+        {
+          "name": "Python",
+          "level": 80,
+          "level_label": "Avanzato"
+        },
+        {
+          "name": "SQL",
+          "level": 60,
+          "level_label": "Intermedio"
+        },
+        "JavaScript"
+      ]
+    },
+    {
+      "category": "Strumenti",
+      "items": [
+        "Git",
+        "Docker",
+        "Linux"
+      ]
+    }
+  ],
+  "soft_skills": [
+    "Comunicazione",
+    "Lavoro in team",
+    "Problem solving",
+    "Gestione del tempo"
+  ],
+  "languages": [
+    {
+      "name": "Italiano",
+      "level": "madrelingua"
+    },
+    {
+      "name": "Inglese",
+      "level": "B1"
+    },
+    {
+      "name": "Francese",
+      "level": "A2"
+    },
+    {
+      "name": "Spagnolo",
+      "level": "A1"
+    }
+  ],
+  "education": [
+    {
+      "degree": "Titolo di studio",
+      "institution": "Università / Istituto di esempio",
+      "period": "2015 – 2018",
+      "notes": ""
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Certificazione di esempio",
+      "issuer": "Ente certificatore",
+      "year": "2023"
+    }
+  ]
+}
