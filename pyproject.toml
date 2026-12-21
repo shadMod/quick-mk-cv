@@ -1,0 +1,30 @@
+[project]
+name = "quick-mk-cv"
+version = "0.1.0"
+description = "A quick CV generator for my wife. Although it goes faster with AI, maybe..."
+readme = "README.md"
+authors = [
+    { name = "shadmod", email = "support@shadmod.it" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.3",
+    "jinja2>=3.1.6",
+    "pydantic>=2.14.4",
+    "uvicorn>=0.58.0",
+    "weasyprint>=70.0",
+]
+
+[project.scripts]
+cv-maker = "cv_maker.services.cli:main"
+cv-maker-editor = "cv_maker.web.app:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.uv.build-backend]
+module-name = "cv_maker"
