@@ -11,13 +11,11 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from cv_maker.services.assets import list_templates
-from cv_maker.services.paths import BASE, DEFAULT_TEMPLATE, PROFILE_DIR
+from cv_maker.services.paths import DEFAULT_TEMPLATE
 from cv_maker.services.pdf import html_to_pdf
 from cv_maker.services.render import GenerateCVRender
-
-EDITOR_DIR = BASE / "templates" / "editor"
-EDITOR_STATIC_DIR = BASE / "assets"
-EXAMPLE = PROFILE_DIR / "cv_data_example.json"
+from cv_maker.services.spellcheck import DictionaryNotFoundError, SpellCheckCV
+from cv_maker.web.paths import CV_DATA_EXAMPLE, EDITOR_DIR, EDITOR_STATIC_DIR
 
 app = FastAPI(title="CV Editor", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=EDITOR_STATIC_DIR), name="static")
@@ -40,7 +38,7 @@ def example() -> JSONResponse:
     Returns:
         JSONResponse: Return JSON with starting points for a new resume.
     """
-    return JSONResponse(json.loads(EXAMPLE.read_text(encoding="utf-8")))
+    return JSONResponse(json.loads(CV_DATA_EXAMPLE.read_text(encoding="utf-8")))
 
 
 @app.get("/api/templates")
@@ -86,6 +84,29 @@ def preview(data: dict = Body(...), ats: bool = False) -> HTMLResponse:
         HTMLResponse: Return the CV in HTML response.
     """
     return HTMLResponse(render_safe(data, ats))
+
+
+@app.post("/api/spellcheck")
+def spellcheck(
+    data: dict = Body(...),
+    lang: str | None = None,
+    ignore: list[str] = Body(default=[]),
+) -> JSONResponse:
+    """Offline spell check of the free-text fields.
+
+    Args:
+        data (dict): Dict with all data.
+        lang (str | None): Language code. Defaults to None.
+        ignore (list[str]): Words to accept.
+
+    Returns:
+        JSONResponse: Return `{"issues": [{word, path, label, suggestions}]}`.
+    """
+    try:
+        issues = SpellCheckCV(data).check_cv(lang, ignore)
+    except DictionaryNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return JSONResponse({"issues": [i.to_dict() for i in issues]})
 
 
 @app.post("/api/pdf")
