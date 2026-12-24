@@ -10,6 +10,11 @@ from cv_maker.services.assets import list_templates, pick_default_data
 from cv_maker.services.paths import DATA_DIR
 from cv_maker.services.pdf import html_to_pdf
 from cv_maker.services.render import GenerateCVRender
+from cv_maker.services.spellcheck import (
+    SUPPORTED_LANGS,
+    DictionaryNotFoundError,
+    SpellCheckCV,
+)
 
 
 def main() -> None:
@@ -37,6 +42,16 @@ def main() -> None:
     ap.add_argument(
         "--list-templates", action="store_true", help="Elenca i template disponibili"
     )
+    ap.add_argument(
+        "--spellcheck",
+        action="store_true",
+        help="Controlla l'ortografia (offline) ed esce, senza generare il CV",
+    )
+    ap.add_argument(
+        "--lang",
+        choices=SUPPORTED_LANGS,
+        help="Lingua del controllo ortografico (default: settings.lang)",
+    )
     args = ap.parse_args()
 
     if args.list_templates:
@@ -48,6 +63,17 @@ def main() -> None:
         data = json.loads(data_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         sys.exit(f"JSON non valido in {data_path}: {e}")
+
+    if args.spellcheck:
+        try:
+            issues = SpellCheckCV(data).check_cv(args.lang)
+        except DictionaryNotFoundError as e:
+            sys.exit(str(e))
+        for issue in issues:
+            hint = f" → {', '.join(issue.suggestions)}" if issue.suggestions else ""
+            print(f"{issue.label}: {issue.word}{hint}")
+        print(f"{len(issues)} parole sospette in {data_path.name}")
+        sys.exit(1 if issues else 0)
 
     try:
         html = GenerateCVRender(data, args.ats, args.template).render()
