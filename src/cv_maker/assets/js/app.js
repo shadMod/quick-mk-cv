@@ -166,9 +166,14 @@ function controlHTML(f, value, attrs) {
         if (cur && !f.options.some(([v]) => v === cur)) opts.push(`<option value="${esc(cur)}" selected>${esc(cur)}</option>`);
         return `<select ${attrs}>${opts.join("")}</select>`;
     }
-    if (["textarea", "lines", "skills"].includes(f.t))
-        return `<textarea rows="${f.rows || 3}" ${attrs}${ph}>${esc(toText(f, value))}</textarea>`;
-    return `<input type="text" ${attrs}${ph} value="${esc(toText(f, value))}">`;
+    const multiline = ["textarea", "lines", "skills"].includes(f.t);
+    const control = multiline
+        ? `<textarea rows="${f.rows || 3}" ${attrs}${ph}>${esc(toText(f, value))}</textarea>`
+        : `<input type="text" ${attrs}${ph} value="${esc(toText(f, value))}">`;
+    // Modalità ortografia: il mirror (sottolineature) deve precedere il controllo (vedi spellMirror)
+    return spell.on && attrs.includes("data-sec")
+        ? `<div class="spell-wrap"><div class="spell-mirror${multiline ? "" : " line"}" aria-hidden="true"></div>${control}</div>`
+        : control;
 }
 
 function fieldHTML(f, value, attrs) {
@@ -284,6 +289,7 @@ function renderForm() {
     panel.innerHTML = SECTIONS.map(s => sectionHTML(s, first ? ["person", "summary"].includes(s.key) : openKeys.has(s.key))).join("")
         + `<div class="sec-body"><button type="button" data-act="reset-example">Ricomincia dall'esempio</button>
        <button type="button" data-act="reset-empty">Svuota tutto</button></div>`;
+    afterRenderSpell();
 }
 
 /* ---------- eventi del form ---------- */
@@ -458,7 +464,10 @@ function fitPreview() {
     stage.style.marginBottom = `${-(frame.offsetHeight * (1 - scale))}px`;
 }
 
-$("#frame").addEventListener("load", fitPreview);
+$("#frame").addEventListener("load", () => {
+    markPreview();
+    fitPreview();
+});
 window.addEventListener("resize", fitPreview);
 
 /* ---------- barra superiore ---------- */
@@ -502,6 +511,265 @@ $("#btn-print").onclick = () => {
         setStatus("Stampa non disponibile", true);
     }
 };
+/* ---------- controllo ortografico (offline, lato server locale) ---------- */
+const IGNORE_KEY = "cv-editor-ignored-words";
+const ignoredWords = () => JSON.parse(localStorage.getItem(IGNORE_KEY) || "[]");
+
+/*
+ * Modalità ortografia: ogni campo di testo è avvolto in `.spell-wrap`, con un "mirror" dietro
+ * (stesso testo, trasparente) in cui le parole errate sono sottolineate in rosso. Il click su una
+ * parola sottolineata apre un popover con i suggerimenti. I campi sono identificati da una chiave
+ * `sezione|indice|campo`, la stessa per l'elemento del form e per il `path` restituito dal server.
+ */
+const spell = {on: false, issues: [], words: new Map(), suggestions: new Map(), seq: 0, timer: 0};
+const WORD_RE = /\p{L}{2,}/gu;
+
+const pathKey = ([sec, a, b]) =>
+    typeof a === "number" ? (b === undefined ? `${sec}||` : `${sec}|${a}|${b}`) : `${sec}||${a ?? ""}`;
+const elKey = el => `${el.dataset.sec}|${el.dataset.i ?? ""}|${"scalar" in el.dataset ? "" : el.dataset.k ?? ""}`;
+const spellMirror = el => el.previousElementSibling;
+const spellControls = () => [...$("#form").querySelectorAll(".spell-wrap > :is(input, textarea)")];
+
+function setSpellIssues(issues) {
+    spell.issues = issues;
+    spell.words = new Map();
+    spell.suggestions = new Map();
+    for (const it of issues) {
+        const key = pathKey(it.path), word = it.word.toLowerCase();
+        if (!spell.words.has(key)) spell.words.set(key, new Set());
+        spell.words.get(key).add(word);
+        spell.suggestions.set(word, it.suggestions);
+    }
+}
+
+/* Intervalli [start, end) delle parole errate nel testo corrente del campo. */
+function misspelledRanges(el) {
+    const words = spell.words.get(elKey(el));
+    if (!words) return [];
+    return [...el.value.matchAll(WORD_RE)]
+        .filter(m => words.has(m[0].toLowerCase()))
+        .map(m => [m.index, m.index + m[0].length]);
+}
+
+function syncMirror(el) {
+    const m = spellMirror(el);
+    m.scrollTop = el.scrollTop;
+    m.scrollLeft = el.scrollLeft;
+    // La scrollbar della textarea restringe il testo: il mirror deve andare a capo allo stesso punto.
+    if (el.tagName === "TEXTAREA") m.style.paddingRight = `${9 + el.offsetWidth - el.clientWidth - 2}px`;
+}
+
+function refreshMirror(el) {
+    const text = el.value;
+    let html = "", at = 0;
+    for (const [s, e] of misspelledRanges(el)) {
+        html += esc(text.slice(at, s)) + `<mark>${esc(text.slice(s, e))}</mark>`;
+        at = e;
+    }
+    spellMirror(el).innerHTML = html + esc(text.slice(at)) + "\n";
+    syncMirror(el);
+}
+
+/*
+ * Sottolinea le parole errate anche nell'anteprima. Agisce solo sul DOM dell'iframe (mai su `lastHtml`):
+ * HTML scaricato e PDF restano puliti, e `@media print` toglie la sottolineatura dalla stampa.
+ */
+function markPreview() {
+    const doc = $("#frame").contentDocument;
+    if (!doc?.body) return;
+    for (const span of doc.querySelectorAll("span.spell-err")) span.replaceWith(doc.createTextNode(span.textContent));
+    doc.body.normalize();
+    if (!spell.on || !spell.suggestions.size) return;
+
+    if (!doc.getElementById("spell-style")) {
+        const style = doc.createElement("style");
+        style.id = "spell-style";
+        const wave = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='3' viewBox='0 0 6 3'>"
+            + "<path d='M0 2 Q1.5 0 3 2 T6 2' fill='none' stroke='%23d93025' stroke-width='1.2'/></svg>";
+        style.textContent = `.spell-err{background:url("${wave}") repeat-x left bottom/6px 3px}`
+            + "@media print{.spell-err{background:none}}";
+        doc.head.append(style);
+    }
+    const walker = doc.createTreeWalker(doc.body, doc.defaultView.NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode())
+        if (!["SCRIPT", "STYLE"].includes(n.parentElement?.tagName)) nodes.push(n);
+
+    for (const node of nodes) {
+        const text = node.nodeValue;
+        const hits = [...text.matchAll(WORD_RE)].filter(m => spell.suggestions.has(m[0].toLowerCase()));
+        if (!hits.length) continue;
+        const frag = doc.createDocumentFragment();
+        let at = 0;
+        for (const m of hits) {
+            frag.append(text.slice(at, m.index));
+            const span = doc.createElement("span");
+            span.className = "spell-err";
+            span.textContent = m[0];
+            frag.append(span);
+            at = m.index + m[0].length;
+        }
+        frag.append(text.slice(at));
+        node.replaceWith(frag);
+    }
+}
+
+const refreshMirrors = () => {
+    spellControls().forEach(refreshMirror);
+    markPreview();
+};
+
+function updateSpellButton(state) {
+    const btn = $("#btn-spell");
+    btn.setAttribute("aria-pressed", String(spell.on));
+    btn.textContent = !spell.on ? "Controlla ortografia"
+        : state === "checking" ? "Ortografia: controllo…"
+            : spell.issues.length ? `Ortografia: ${spell.issues.length} da rivedere` : "Ortografia: tutto ok ✓";
+}
+
+async function runSpellcheck() {
+    const seq = ++spell.seq;
+    updateSpellButton("checking");
+    try {
+        // Dati non filtrati (gli indici devono coincidere con `cv`) e senza la foto (base64 pesante).
+        const data = {...cv, settings: {...cv.settings, photo: undefined}};
+        const res = await fetch("/api/spellcheck", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({data, ignore: ignoredWords()}),
+        });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText);
+        const {issues} = await res.json();
+        if (seq !== spell.seq || !spell.on) return;  // risposta superata o modalità spenta
+        setSpellIssues(issues);
+        refreshMirrors();
+    } catch (err) {
+        setStatus("Controllo ortografico non riuscito: " + err.message, true);
+    }
+    updateSpellButton();
+}
+
+function scheduleSpellcheck(delay = 700) {
+    if (!spell.on) return;
+    clearTimeout(spell.timer);
+    spell.timer = setTimeout(runSpellcheck, delay);
+}
+
+/* Chiamata alla fine di renderForm(): ripristina i mirror con gli errori già noti. */
+function afterRenderSpell() {
+    if (!spell.on) return;
+    refreshMirrors();
+    scheduleSpellcheck(300);
+}
+
+function toggleSpell() {
+    spell.on = !spell.on;
+    spell.seq++;
+    closeSpellPop();
+    if (spell.on) {
+        setSpellIssues([]);
+        renderForm();
+        clearTimeout(spell.timer);
+        runSpellcheck();
+    } else {
+        clearTimeout(spell.timer);
+        renderForm();
+        markPreview();
+        updateSpellButton();
+    }
+}
+
+/* ----- popover con i suggerimenti ----- */
+const spellPop = document.createElement("div");
+spellPop.className = "spell-pop";
+spellPop.hidden = true;
+document.body.append(spellPop);
+let spellTarget = null;  // {el, start, end}
+
+function closeSpellPop() {
+    spellPop.hidden = true;
+    spellTarget = null;
+}
+
+function openSpellPop(el, index) {
+    const [start, end] = misspelledRanges(el)[index];
+    const word = el.value.slice(start, end);
+    const sugg = spell.suggestions.get(word.toLowerCase()) || [];
+    spellTarget = {el, start, end};
+    spellPop.innerHTML = `<div class="spell-pop-word">«${esc(word)}» non è nel dizionario</div>
+      <div class="spell-pop-sugg">${sugg.length
+        ? sugg.map((s, k) => `<button type="button" data-sugg="${k}">${esc(s)}</button>`).join("")
+        : "<em>Nessun suggerimento</em>"}</div>
+      <div class="spell-pop-actions"><button type="button" data-ignore>Ignora sempre</button></div>`;
+    spellPop.hidden = false;
+
+    const rect = spellMirror(el).querySelectorAll("mark")[index].getClientRects()[0];
+    const w = spellPop.offsetWidth, h = spellPop.offsetHeight;
+    const below = rect.bottom + 6 + h <= window.innerHeight || rect.top - 6 - h < 0;
+    spellPop.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - w - 8))}px`;
+    spellPop.style.top = `${below ? rect.bottom + 6 : rect.top - 6 - h}px`;
+    spellPop.querySelector("button")?.focus({preventScroll: true});
+}
+
+function applySuggestion(text) {
+    const {el, start, end} = spellTarget;
+    const original = el.value.slice(start, end);
+    const fixed = original[0] !== original[0].toLowerCase() ? text[0].toUpperCase() + text.slice(1) : text;
+    el.setRangeText(fixed, start, end, "end");
+    el.dispatchEvent(new Event("input", {bubbles: true}));  // aggiorna `cv` e l'anteprima
+    closeSpellPop();
+    el.focus();
+}
+
+spellPop.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || !spellTarget) return;
+    if ("sugg" in b.dataset) {
+        const word = spellTarget.el.value.slice(spellTarget.start, spellTarget.end).toLowerCase();
+        return applySuggestion(spell.suggestions.get(word)[+b.dataset.sugg]);
+    }
+    const {el, start, end} = spellTarget;
+    const word = el.value.slice(start, end).toLowerCase();
+    localStorage.setItem(IGNORE_KEY, JSON.stringify([...new Set([...ignoredWords(), word])]));
+    setSpellIssues(spell.issues.filter(it => it.word.toLowerCase() !== word));
+    refreshMirrors();
+    updateSpellButton();
+    closeSpellPop();
+    el.focus();
+});
+
+/* Click su una parola sottolineata -> popover; ogni modifica -> mirror subito, ricontrollo dopo. */
+$("#form").addEventListener("click", e => {
+    const el = e.target;
+    if (!spell.on || !el.matches?.(".spell-wrap > :is(input, textarea)")) return;
+    if (el.selectionStart !== el.selectionEnd) return closeSpellPop();
+    const caret = el.selectionStart;
+    const index = misspelledRanges(el).findIndex(([s, end]) => caret >= s && caret <= end);
+    index < 0 ? closeSpellPop() : openSpellPop(el, index);
+});
+$("#form").addEventListener("input", e => {
+    if (!spell.on || !e.target.matches?.(".spell-wrap > :is(input, textarea)")) return;
+    closeSpellPop();
+    refreshMirror(e.target);
+    scheduleSpellcheck();
+});
+$("#form").addEventListener("scroll", e => {
+    if (spell.on && e.target.matches?.(".spell-wrap > :is(input, textarea)")) syncMirror(e.target);
+}, true);
+document.addEventListener("pointerdown", e => {
+    if (!spellPop.hidden && !spellPop.contains(e.target)) closeSpellPop();
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !spellPop.hidden) {
+        const el = spellTarget?.el;
+        closeSpellPop();
+        el?.focus();
+    }
+});
+window.addEventListener("scroll", closeSpellPop, true);
+window.addEventListener("resize", closeSpellPop);
+
+$("#btn-spell").onclick = toggleSpell;
+
 $("#btn-load").onclick = () => $("#file-json").click();
 $("#file-json").onchange = async e => {
     const file = e.target.files[0];

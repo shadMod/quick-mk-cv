@@ -48,6 +48,31 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--mint); bord
 .lay-row button { padding: 2px 8px; }
 .lay-row button:disabled { opacity: .35; cursor: default; }
 
+.topbar button[aria-pressed=true] { background: rgba(255,255,255,.18); border-color: #fff; }
+
+/* Ortografia: il mirror è sovrapposto al campo (testo trasparente, clic passanti) e ne replica le metriche:
+   così non dipende dallo sfondo del campo. */
+.spell-wrap { position: relative; display: block; }
+.spell-wrap > input, .spell-wrap > textarea { display: block; }
+.spell-mirror { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; overflow: hidden; pointer-events: none;
+  padding: 7px 9px; border: 1px solid transparent; font: inherit; color: transparent;
+  white-space: pre-wrap; overflow-wrap: break-word; }
+.spell-mirror.line { white-space: pre; }
+/* Onda rossa come immagine di sfondo: funziona anche con testo trasparente, dove text-decoration non è affidabile */
+.spell-mirror mark { color: transparent; padding: 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='3' viewBox='0 0 6 3'><path d='M0 2 Q1.5 0 3 2 T6 2' fill='none' stroke='%23d93025' stroke-width='1.2'/></svg>") repeat-x left bottom / 6px 3px; }
+
+.spell-pop { position: fixed; z-index: 30; max-width: 280px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.spell-pop[hidden] { display: none; }
+.spell-pop-word { font-size: 12.5px; color: var(--muted); }
+.spell-pop-sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+.spell-pop-sugg button { background: var(--mint); border-color: var(--mint); font-weight: 700; }
+.spell-pop-sugg em { font-size: 13px; color: var(--muted); }
+.spell-pop-actions { border-top: 1px solid var(--line); padding-top: 8px; }
+.spell-pop-actions button { border: 0; background: none; padding: 2px 4px; color: var(--muted); font-size: 13px; }
+.spell-pop-actions button:hover { color: var(--navy); text-decoration: underline; }
+
 @media (max-width: 960px) {
   .layout { grid-template-columns: 1fr; }
   .preview { position: static; height: auto; }
